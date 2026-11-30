@@ -159,6 +159,23 @@
   .wine-m{font-size:10.5px;color:var(--muted);margin-top:1px;}
   .wine-p{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;}
   .wine-buy{font-size:9.5px;padding:4px 9px;border:1px solid var(--fire);color:var(--fire);background:transparent;border-radius:99px;cursor:pointer;margin-top:4px;white-space:nowrap;}
+  .dfilter{display:flex;gap:7px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;}
+  .dfilter::-webkit-scrollbar{display:none;}
+  .dchip{font-size:12px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:var(--font);}
+  .dchip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+  .diet-row{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px;}
+  .dbadge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;}
+  .db-v{background:var(--green-soft);color:#5DCAA5;}
+  .db-vg{background:#0F2A22;color:#7FE0BE;}
+  .db-gf{background:var(--gold-soft);color:var(--gold);}
+  .adapt{display:flex;gap:7px;font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px;}
+  .adapt b{color:var(--green);}
+  .alert{display:flex;gap:10px;background:#3A1712;border:1px solid #8A3321;border-radius:var(--radius-sm);padding:11px 13px;margin:0 0 12px;}
+  .alert .ic{font-size:16px;flex-shrink:0;line-height:1.3;}
+  .alert .tx{font-size:12px;color:#F3C9BC;line-height:1.5;}
+  .alert .tx b{color:#FF9B7A;}
+  .kidsafe-item{font-size:12.5px;color:var(--text);padding:8px 0;border-bottom:1px solid var(--line);line-height:1.5;}
+  .kidsafe-item:last-child{border-bottom:none;}
 
   /* chefs screen */
   .chef-full{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;}
@@ -291,6 +308,7 @@
       <div class="h-row"><h2 id="t-mas">Más</h2></div>
       <div id="mas-home">
         <div class="more-item" onclick="openSub('season')"><div class="mi-ic">🔔</div><div><div class="mi-t">Sugerencias del día</div><div class="mi-s">Clima y estación</div></div><span class="mi-ch">›</span></div>
+        <div class="more-item" onclick="openSub('kidsafe')"><div class="mi-ic">🧒</div><div><div class="mi-t">Seguridad alimentaria infantil</div><div class="mi-s">Restricciones por país</div></div><span class="mi-ch">›</span></div>
         <div class="more-item" onclick="openSub('region')"><div class="mi-ic">🌐</div><div><div class="mi-t">Idioma y región</div><div class="mi-s">Platos y catálogo local</div></div><span class="mi-ch">›</span></div>
         <div class="more-item" onclick="openSub('premium')"><div class="mi-ic">⭐</div><div><div class="mi-t">CocinaPro Premium</div><div class="mi-s">Plan y beneficios</div></div><span class="mi-ch">›</span></div>
         <div class="more-item" onclick="openSub('legal')"><div class="mi-ic">🛡️</div><div><div class="mi-t">Privacidad y datos</div><div class="mi-s">Consentimiento · GAID/IDFA</div></div><span class="mi-ch">›</span></div>
@@ -298,6 +316,10 @@
       <div id="sub-season" style="display:none;">
         <button class="back-btn" onclick="closeSub()">‹ Volver</button>
         <div id="season-body"></div>
+      </div>
+      <div id="sub-kidsafe" style="display:none;">
+        <button class="back-btn" onclick="closeSub()">‹ Volver</button>
+        <div id="kidsafe-body"></div>
       </div>
       <div id="sub-region" style="display:none;">
         <button class="back-btn" onclick="closeSub()">‹ Volver</button>
@@ -530,6 +552,50 @@ const PAIRS={risotto:['veggie','pollo'],pesto:['veggie','pescado'],tacos:['cerdo
 let budget=15000;
 function fmtAR(n){return '$'+n.toLocaleString('es-AR');}
 
+/* ---------- dieta + seguridad alimentaria infantil ---------- */
+let dietFilter='all';
+const DIET={
+ risotto:{v:1,vg:0,gf:1,kid:0,adapt:'Vegana: reemplazá manteca y queso por versión vegetal.'},
+ pesto:{v:1,vg:0,gf:0,kid:0,adapt:'Sin TACC: fideos sin TACC. Vegana: queso vegetal.'},
+ tacos:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie: cambiá el cerdo por hongos o soja texturizada.'},
+ guaca:{v:1,vg:1,gf:1,kid:0,adapt:''},
+ ramen:{v:0,vg:0,gf:0,kid:0,adapt:'Veggie: caldo de verdura y tofu. Sin TACC: fideos de arroz.'},
+ gyoza:{v:0,vg:0,gf:0,kid:1,adapt:'Veggie: relleno de verdura.'},
+ lentejas:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie/vegana: omití el chorizo y sumá pimentón ahumado.'},
+ buddha:{v:1,vg:1,gf:1,kid:0,adapt:''},
+ feijoada:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie: porotos con verduras ahumadas, sin carnes.'},
+ coxinha:{v:0,vg:0,gf:0,kid:0,adapt:'Veggie: relleno de choclo o humita.'},
+ asadotira:{v:0,vg:0,gf:1,kid:0,adapt:''},
+ provoleta:{v:1,vg:0,gf:1,kid:0,adapt:'Vegana: queso vegetal para fundir.'},
+ ceviche:{v:0,vg:0,gf:1,kid:0,adapt:'Vegana: ceviche de hongos o palmitos.'},
+ locro:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie: solo verduras y zapallo, sin carnes.'},
+ ratatouille:{v:1,vg:1,gf:1,kid:0,adapt:''},
+ quiche:{v:0,vg:0,gf:0,kid:0,adapt:'Veggie: omití la panceta. Sin TACC: masa sin TACC.'},
+ tikka:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie: garbanzos o paneer en vez de pollo.'},
+ wok:{v:0,vg:0,gf:0,kid:0,adapt:'Sin TACC: soja sin TACC y fideos de arroz. Veggie: tofu.'},
+ smash:{v:0,vg:0,gf:0,kid:1,adapt:'Sin TACC: pan sin TACC. Veggie: medallón de legumbres.'},
+ paella:{v:0,vg:0,gf:1,kid:0,adapt:'Veggie/vegana: solo verduras.'},
+};
+const KID_COMMON=[
+ 'Miel: no dar a menores de 1 año (riesgo de botulismo).',
+ 'Pescado y huevos crudos o poco cocidos: evitar en niños pequeños.',
+ 'Frutos secos enteros y trozos duros: riesgo de atragantamiento antes de los 4–5 años.'];
+const KID_REGION={
+ ar:'Carne picada / hamburguesas: para menores de 5 años, muy bien cocida y sin partes rosadas (riesgo de Síndrome Urémico Hemolítico — Argentina tiene la mayor incidencia del mundo).',
+ br:'Carne moída: bem passada para crianças pequenas, sem partes rosadas.',
+ mx:'Carne molida: bien cocida, sin partes rosadas, para los más chicos.',
+ us:'Ground meat: cook thoroughly; cut hot dogs and round foods to avoid choking.',
+ es:'Carne picada: muy hecha para los más pequeños, sin partes rosadas.',
+ de:'Hackfleisch: für kleine Kinder immer gut durchgaren.',
+ ae:'Carne picada: bien cocida para los más chicos, sin partes rosadas.'};
+function kidItems(){return [KID_REGION[region]||KID_REGION.ar].concat(KID_COMMON);}
+function dietBadges(k){const d=DIET[k]||{};let b='';
+ if(d.v)b+='<span class="dbadge db-v">VEG</span>';
+ if(d.vg)b+='<span class="dbadge db-vg">VEGANO</span>';
+ if(d.gf)b+='<span class="dbadge db-gf">SIN TACC</span>';
+ return b||'<span class="dbadge" style="background:var(--surface2);color:var(--muted)">Con carne</span>';}
+function recipeMatchesDiet(k){const d=DIET[k]||{};if(dietFilter==='all')return true;if(dietFilter==='v')return !!d.v;if(dietFilter==='vg')return !!d.vg;if(dietFilter==='gf')return !!d.gf;return true;}
+
 /* ---------- state ---------- */
 let guests={h:2,m:2,n:1};
 let cuisineOpen=null;
@@ -565,19 +631,25 @@ function renderChefRail(){
  }).join('');
 }
 function recipesOf(cid){return Object.keys(RECIPES).filter(k=>RECIPES[k].cuisine===cid);}
+function renderRecipeList(cid){
+ const keys=recipesOf(cid).filter(recipeMatchesDiet);
+ const chips='<div class="dfilter">'+[['all','Todo'],['v','Vegetariano'],['vg','Vegano'],['gf','Sin TACC']].map(f=>'<button class="dchip'+(dietFilter===f[0]?' on':'')+'" onclick="setDiet(\''+f[0]+'\')">'+f[1]+'</button>').join('')+'</div>';
+ const list=keys.length?keys.map(k=>{const r=RECIPES[k];const ch=CHEFS[r.chef];
+  return '<div class="rlist-item" onclick="openRecipe(\''+k+'\')"><div class="rlist-ph" style="background:'+r.col+'">'+r.emoji+'<span class="pht">foto real</span></div>'
+   +'<div class="rlist-body"><div class="rlist-name">'+r.name+'</div><div class="rlist-meta">'+r.time+' · '+r.diff+' · '+ch.name+'</div>'
+   +'<div class="diet-row" style="margin:5px 0 0">'+dietBadges(k)+'</div></div>'
+   +'<span class="badge-free">GRATIS</span></div>';
+ }).join(''):'<div class="proto-note" style="text-align:left">No hay recetas '+({v:'vegetarianas',vg:'veganas',gf:'sin TACC'}[dietFilter]||'')+' en esta cocina.</div>';
+ document.getElementById('recipe-list').innerHTML=chips+list;
+}
+function setDiet(f){dietFilter=f;track('filtro_dieta',{filtro:f});renderRecipeList(cuisineOpen);}
 function openCuisine(cid){
  cuisineOpen=cid;track('cocina_vista',{cocina:cid});
  const c=CUISINES.find(x=>x.id===cid);
  document.getElementById('cuisine-view').style.display='none';
  document.getElementById('recipe-list-view').style.display='block';
  document.getElementById('cuisine-title').textContent=c.emoji+' '+c.name;
- const keys=recipesOf(cid);
- document.getElementById('recipe-list').innerHTML=keys.map(k=>{const r=RECIPES[k];const ch=CHEFS[r.chef];
-  return '<div class="rlist-item" onclick="openRecipe(\''+k+'\')"><div class="rlist-ph" style="background:'+r.col+'">'+r.emoji+'<span class="pht">foto real</span></div>'
-   +'<div class="rlist-body"><div class="rlist-name">'+r.name+'</div><div class="rlist-meta">'+r.time+' · '+r.diff+'</div>'
-   +'<div class="rlist-chef">👨‍🍳 '+ch.name+'</div></div>'
-   +'<span class="badge-free">GRATIS</span></div>';
- }).join('');
+ renderRecipeList(cid);
  document.getElementById('scroll').scrollTop=0;
 }
 function closeCuisine(){document.getElementById('recipe-list-view').style.display='none';document.getElementById('cuisine-view').style.display='block';}
@@ -591,6 +663,10 @@ function renderReceta(){
  let h='';
  h+='<div class="rec-hero" style="background:'+r.col+'"><span class="pht">foto real</span><div class="rec-hero-txt"><h2>'+r.name+'</h2><div class="m">'+r.time+' · '+r.diff+' · por '+ch.name+'</div></div></div>';
  h+='<div class="porc-chip">👥 Ajustado a '+totalPp()+' porciones ('+guests.h+'H·'+guests.m+'M·'+guests.n+'N)</div>';
+ const d=DIET[currentRecipe]||{};
+ h+='<div class="diet-row">'+dietBadges(currentRecipe)+'</div>';
+ if(d.adapt)h+='<div class="adapt"><span>🔁</span><span><b>Adaptala:</b> '+d.adapt+'</span></div>';
+ if(guests.n>0 && d.kid)h+='<div class="alert"><span class="ic">⚠️</span><span class="tx"><b>Hay '+guests.n+' niño/s en la mesa.</b> Esta receta lleva carne picada. '+(KID_REGION[region]||KID_REGION.ar)+'</span></div>';
 
  /* ingredientes */
  h+='<div class="block"><div class="block-h">🧾 Ingredientes</div>';
@@ -617,6 +693,9 @@ function renderReceta(){
   h+='</div></div>';
  });
  h+='</div>';
+
+ /* seguridad alimentaria infantil (si hay niños) */
+ if(guests.n>0){h+='<div class="block"><div class="block-h">🧒 Seguridad alimentaria para niños</div>'+kidItems().map(i=>'<div class="kidsafe-item">• '+i+'</div>').join('')+'<div class="proto-note" style="text-align:left;margin-top:8px">Recomendaciones según '+REGIONS[region].name+'. Información general; ante dudas, consultá al pediatra.</div></div>';}
 
  /* chef block */
  h+='<div class="block"><div class="block-h">👨‍🍳 Cómo lo cocinan los chefs</div>';
@@ -733,8 +812,9 @@ function go(s){
  if(s==='inicio')closeCuisine();
  track('pantalla',{seccion:s});
 }
-function openSub(x){document.getElementById('mas-home').style.display='none';['season','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display=z===x?'block':'none');if(x==='season')renderSeason();if(x==='region')renderRegions();document.getElementById('t-mas').textContent=x==='season'?'Sugerencias':x==='region'?'Idioma y región':x==='premium'?'Premium':'Privacidad';document.getElementById('scroll').scrollTop=0;}
-function closeSub(){document.getElementById('mas-home').style.display='block';['season','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display='none');document.getElementById('t-mas').textContent='Más';}
+function renderKidsafe(){document.getElementById('kidsafe-body').innerHTML='<p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px">Restricciones y recomendaciones según <b style="color:var(--text)">'+REGIONS[region].name+'</b>. Cambian por país — ajustá tu región en «Idioma y región».</p><div class="block">'+kidItems().map(i=>'<div class="kidsafe-item">• '+i+'</div>').join('')+'<div class="proto-note" style="text-align:left;margin-top:8px">Información general de seguridad alimentaria; ante dudas, consultá al pediatra.</div></div>';}
+function openSub(x){document.getElementById('mas-home').style.display='none';['season','kidsafe','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display=z===x?'block':'none');if(x==='season')renderSeason();if(x==='region')renderRegions();if(x==='kidsafe')renderKidsafe();document.getElementById('t-mas').textContent=x==='season'?'Sugerencias':x==='kidsafe'?'Seguridad infantil':x==='region'?'Idioma y región':x==='premium'?'Premium':'Privacidad';document.getElementById('scroll').scrollTop=0;}
+function closeSub(){document.getElementById('mas-home').style.display='block';['season','kidsafe','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display='none');document.getElementById('t-mas').textContent='Más';}
 
 function geo(q){track('ver_locales',{busqueda:q});window.open('https://www.google.com/maps/search/'+encodeURIComponent(q+' cerca de '+REGIONS[region].loc),'_blank');}
 
