@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CocinaPro — MVP</title>
+<style>
+  :root{
+    --bg:#15110D; --surface:#211913; --surface2:#2A211A; --line:#3A2E24;
+    --fire:#D85A30; --fire-soft:#3A1E12; --green:#1D9E75; --green-soft:#11302A;
+    --gold:#C68A2E; --gold-soft:#332408;
+    --text:#F5EFE8; --muted:#A89A8E; --faint:#766A5E;
+    --blue:#5BA3E0; --purple:#9B93E8;
+    --radius:16px; --radius-sm:11px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{background:#0A0806;font-family:var(--font);display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;color:var(--text);}
+  .phone{width:100%;max-width:430px;height:100vh;height:100dvh;max-height:932px;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+  @media(min-width:480px){.phone{border-radius:34px;border:1px solid #2a2118;height:92vh;height:92dvh;}}
+
+  .topbar{padding:16px 18px 10px;display:flex;align-items:center;gap:11px;flex-shrink:0;}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--fire);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
+  .brand-name{font-size:17px;font-weight:700;letter-spacing:-.2px;}
+  .brand-sub{font-size:11px;color:var(--muted);}
+  .loc{margin-left:auto;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;background:var(--surface);padding:6px 10px;border-radius:99px;}
+
+  .scroll{flex:1;overflow-y:auto;padding:4px 18px 24px;-webkit-overflow-scrolling:touch;}
+  .scroll::-webkit-scrollbar{display:none;}
+  .screen{display:none;animation:fade .25s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .sec-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:18px 2px 9px;}
+  .h-row{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px;}
+  .h-row h2{font-size:20px;font-weight:700;letter-spacing:-.3px;}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fire);background:none;border:none;cursor:pointer;margin:2px 0 10px;padding:4px 0;}
+
+  /* comensales */
+  .guest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .gcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 8px;text-align:center;}
+  .glabel{font-size:12px;color:var(--muted);margin-bottom:9px;font-weight:600;}
+  .counter{display:flex;align-items:center;justify-content:center;gap:8px;}
+  .counter button{width:27px;height:27px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .counter button:active{background:var(--surface2);}
+  .counter span{font-size:19px;font-weight:700;min-width:22px;}
+  .porc{background:linear-gradient(135deg,#2A211A,#211913);border:1px solid var(--line);border-radius:var(--radius);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .porc-l{font-size:12px;color:var(--muted);}
+  .porc-v{font-size:16px;font-weight:700;color:var(--fire);}
+
+  /* cocinas grid */
+  .cuisine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .cuisine{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;cursor:pointer;background:var(--surface);transition:transform .12s;}
+  .cuisine:active{transform:scale(.97);}
+  .cuisine-top{height:62px;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;}
+  .cuisine-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.35),transparent);}
+  .cuisine-name{font-size:11.5px;font-weight:600;text-align:center;padding:7px 4px;line-height:1.2;}
+
+  /* chefs rail */
+  .rail{display:flex;gap:11px;overflow-x:auto;padding:2px 0 4px;}
+  .rail::-webkit-scrollbar{display:none;}
+  .chef-card{flex-shrink:0;width:128px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;}
+  .chef-ph{height:74px;display:flex;align-items:flex-end;padding:7px;position:relative;}
+  .chef-ph .pht{position:absolute;top:6px;left:7px;font-size:8px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.3);padding:2px 6px;border-radius:99px;}
+  .chef-av{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;z-index:1;}
+  .chef-body{padding:8px 9px 10px;}
+  .chef-name{font-size:12.5px;font-weight:700;line-height:1.15;}
+  .chef-style{font-size:10px;color:var(--muted);margin-top:1px;}
+  .chef-tag{display:inline-block;font-size:8.5px;margin-top:6px;padding:2px 7px;border-radius:99px;background:var(--gold-soft);color:var(--gold);}
+
+  /* recipe list */
+  .rlist-item{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:9px;cursor:pointer;align-items:center;}
+  .rlist-ph{width:58px;height:58px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;}
+  .rlist-ph .pht{position:absolute;bottom:3px;left:3px;font-size:7px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.35);padding:1px 5px;border-radius:99px;}
+  .rlist-body{flex:1;min-width:0;}
+  .rlist-name{font-size:14px;font-weight:700;}
+  .rlist-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+  .rlist-chef{font-size:10.5px;color:var(--gold);margin-top:4px;display:flex;align-items:center;gap:4px;}
+  .badge-free{font-size:8.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 7px;border-radius:99px;}
+  .badge-prem{font-size:8.5px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:2px 7px;border-radius:99px;}
+
+  /* receta guiada */
+  .rec-hero{border-radius:var(--radius);height:120px;display:flex;align-items:flex-end;padding:12px;position:relative;margin-bottom:12px;}
+  .rec-hero::after{content:"";position:absolute;inset:0;border-radius:var(--radius);background:linear-gradient(to top,rgba(0,0,0,.6),transparent 70%);}
+  .rec-hero .pht{position:absolute;top:9px;left:11px;font-size:8.5px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.3);padding:2px 8px;border-radius:99px;}
+  .rec-hero-txt{position:relative;z-index:1;}
+  .rec-hero-txt h2{font-size:21px;font-weight:800;letter-spacing:-.3px;}
+  .rec-hero-txt .m{font-size:11.5px;color:#E8D9CC;margin-top:3px;}
+  .porc-chip{display:inline-flex;align-items:center;gap:5px;background:var(--fire-soft);color:var(--fire);font-size:11px;font-weight:600;padding:5px 11px;border-radius:99px;margin-bottom:12px;}
+
+  .block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:11px;}
+  .block-h{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+
+  .ing{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);}
+  .ing:last-child{border-bottom:none;}
+  .ing-n{font-size:13.5px;}
+  .ing-q{font-size:13px;color:var(--fire);font-weight:700;white-space:nowrap;}
+
+  .step{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--fire);}
+  .step-body{flex:1;min-width:0;}
+  .step-tx{font-size:13.5px;line-height:1.5;}
+  .step-timer{display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:5px 7px 5px 5px;cursor:pointer;}
+  .step-timer.run{border-color:var(--green);}
+  .step-timer.done{border-color:var(--fire);}
+  .st-play{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step-timer.run .st-play{background:var(--fire);}
+  .st-time{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);}
+  .st-time.run{color:var(--green);} .st-time.done{color:var(--fire);}
+
+  /* sourcing */
+  .store{margin-bottom:12px;}
+  .store-h{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .store-ic{width:30px;height:30px;border-radius:9px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .store-name{font-size:13px;font-weight:700;}
+  .store-dist{font-size:10.5px;color:var(--muted);}
+  .store-spec{font-size:8.5px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:2px 7px;border-radius:99px;margin-left:auto;}
+  .store-items{padding-left:38px;}
+  .si{font-size:12.5px;padding:3px 0;color:var(--text);}
+  .si .sub{display:block;font-size:11px;color:var(--muted);margin-top:2px;}
+  .si .sub b{color:var(--green);font-weight:600;}
+  .store-geo{font-size:11px;padding:6px 12px;border:1px solid var(--fire);color:var(--fire);background:transparent;border-radius:99px;cursor:pointer;margin:6px 0 0 38px;}
+
+  /* chef block en receta */
+  .chefver{display:flex;gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .chefver:last-child{border-bottom:none;}
+  .cv-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .cv-body{flex:1;min-width:0;}
+  .cv-name{font-size:13px;font-weight:700;}
+  .cv-desc{font-size:11px;color:var(--muted);margin-top:1px;}
+  .cv-btn{font-size:11px;font-weight:600;padding:7px 12px;border-radius:99px;cursor:pointer;white-space:nowrap;border:none;}
+  .cv-btn.free{background:var(--green);color:#fff;}
+  .cv-btn.lock{background:var(--surface2);color:var(--gold);border:1px solid var(--gold-soft);}
+
+  /* brand slot */
+  .brand{display:flex;gap:11px;align-items:center;background:linear-gradient(135deg,#2A211A,#1E1813);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;margin-bottom:11px;}
+  .brand-ic{width:40px;height:40px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .brand-body{flex:1;min-width:0;}
+  .brand-k{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);}
+  .brand-t{font-size:13px;font-weight:700;margin-top:2px;}
+  .brand-s{font-size:11px;color:var(--muted);margin-top:1px;}
+  .brand-cta{font-size:10.5px;color:var(--fire);font-weight:600;margin-top:5px;background:none;border:none;padding:0;cursor:pointer;}
+
+  .mar{display:flex;gap:11px;align-items:center;}
+  .mar-ic{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+  .mar-t{font-size:13px;font-weight:700;}
+  .mar-s{font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+  /* chefs screen */
+  .chef-full{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;}
+  .chef-full-top{height:92px;display:flex;align-items:flex-end;padding:11px;position:relative;}
+  .chef-full-top .pht{position:absolute;top:8px;left:10px;font-size:8px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.3);padding:2px 7px;border-radius:99px;}
+  .cf-av{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:23px;position:relative;z-index:1;}
+  .chef-full-body{padding:11px 13px 13px;}
+  .cf-name{font-size:16px;font-weight:800;}
+  .cf-style{font-size:12px;color:var(--muted);margin-top:2px;}
+  .cf-row{display:flex;gap:8px;margin-top:11px;}
+  .cf-free{flex:1;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font);}
+  .cf-unlock{flex:1;background:var(--surface2);color:var(--gold);border:1px solid var(--gold-soft);border-radius:var(--radius-sm);padding:11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font);}
+
+  /* notifs / mas */
+  .notif{display:flex;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:9px;border-left:3px solid var(--line);}
+  .notif.season{border-left-color:var(--gold);}
+  .notif.weather{border-left-color:var(--blue);}
+  .nic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;}
+  .ntitle{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;}
+  .ntime{font-size:10px;color:var(--faint);font-weight:400;white-space:nowrap;}
+  .ntxt{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;}
+  .ncta{font-size:11px;color:var(--fire);font-weight:600;margin-top:7px;background:none;border:none;cursor:pointer;padding:0;}
+  .more-item{display:flex;align-items:center;gap:12px;padding:14px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:9px;cursor:pointer;}
+  .mi-ic{width:34px;height:34px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .mi-t{font-size:14px;font-weight:600;}
+  .mi-s{font-size:11px;color:var(--muted);}
+  .mi-ch{margin-left:auto;color:var(--faint);font-size:18px;}
+  .region-opt{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;cursor:pointer;}
+  .region-opt.on{background:var(--surface2);}
+  .region-flag{font-size:20px;}
+  .region-name{font-size:13.5px;font-weight:600;}
+  .region-check{margin-left:auto;color:var(--fire);opacity:0;font-weight:700;}
+  .region-opt.on .region-check{opacity:1;}
+  .info-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;margin-bottom:11px;}
+  .info-card h3{font-size:13px;font-weight:700;margin-bottom:6px;}
+  .info-card p{font-size:12px;color:var(--muted);line-height:1.6;}
+
+  /* paywall sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(10,8,6,.86);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+  .sheet-bg.hidden{display:none;}
+  .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:430px;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:up .28s ease;}
+  @media(min-width:480px){.sheet{border-radius:22px;margin-bottom:20px;}}
+  @keyframes up{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
+  .sheet-grip{width:40px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 16px;}
+  .sheet h3{font-size:18px;font-weight:800;margin-bottom:6px;}
+  .sheet p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px;}
+  .plan{border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;}
+  .plan.best{border-color:var(--fire);background:var(--fire-soft);}
+  .plan-n{font-size:13.5px;font-weight:700;}
+  .plan-d{font-size:11px;color:var(--muted);margin-top:1px;}
+  .plan-p{font-size:15px;font-weight:800;color:var(--fire);}
+  .sheet-btn{width:100%;background:var(--fire);color:#fff;border:none;border-radius:var(--radius-sm);padding:14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;font-family:var(--font);}
+  .sheet-close{width:100%;background:none;border:none;color:var(--muted);font-size:13px;padding:12px;cursor:pointer;margin-top:2px;font-family:var(--font);}
+  .proto-note{font-size:10px;color:var(--faint);text-align:center;margin-top:8px;}
+
+  /* nav */
+  .nav{flex-shrink:0;background:rgba(20,16,12,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:9px 4px calc(9px + env(safe-area-inset-bottom));}
+  .nav button{flex:1;background:none;border:none;color:var(--faint);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:500;padding:3px 0;}
+  .nav button.on{color:var(--fire);}
+  .nav button .ic{font-size:19px;line-height:1;}
+  @media(max-width:479px){
+    body{display:block;min-height:auto;}
+    .phone{max-width:100%;height:auto;min-height:100dvh;max-height:none;border-radius:0;box-shadow:none;}
+    .scroll{flex:none;height:auto;overflow:visible;padding-bottom:100px;}
+    .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar">
+    <div class="logo">🍳</div>
+    <div style="flex:1">
+      <div class="brand-name">CocinaPro</div>
+      <div class="brand-sub" id="brand-sub">¿Qué cocinamos hoy?</div>
+    </div>
+    <div class="loc" id="loc-pill">📍 Olivos, BA</div>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <!-- INICIO -->
+    <div class="screen active" id="s-inicio">
+      <div id="cuisine-view">
+        <div class="sec-title">¿Cuántos van a comer?</div>
+        <div class="guest-grid">
+          <div class="gcard"><div class="glabel">Hombres</div><div class="counter"><button onclick="adj('h',-1)">−</button><span id="c-h">2</span><button onclick="adj('h',1)">+</button></div></div>
+          <div class="gcard"><div class="glabel">Mujeres</div><div class="counter"><button onclick="adj('m',-1)">−</button><span id="c-m">2</span><button onclick="adj('m',1)">+</button></div></div>
+          <div class="gcard"><div class="glabel">Niños</div><div class="counter"><button onclick="adj('n',-1)">−</button><span id="c-n">1</span><button onclick="adj('n',1)">+</button></div></div>
+        </div>
+        <div class="porc"><div class="porc-l" id="porc-brk"></div><div class="porc-v" id="porc-v"></div></div>
+
+        <div class="h-row" style="margin-top:20px;"><h2>¿Qué querés comer hoy?</h2></div>
+        <div class="cuisine-grid" id="cuisine-grid"></div>
+
+        <div class="sec-title" style="margin-top:22px;">Chefs destacados</div>
+        <div class="rail" id="chef-rail"></div>
+      </div>
+
+      <div id="recipe-list-view" style="display:none;">
+        <button class="back-btn" onclick="closeCuisine()">‹ Todas las cocinas</button>
+        <div class="h-row"><h2 id="cuisine-title"></h2></div>
+        <div id="recipe-list"></div>
+      </div>
+    </div>
+
+    <!-- RECETA -->
+    <div class="screen" id="s-receta">
+      <div id="receta-empty" style="text-align:center;padding:60px 20px;color:var(--faint);font-size:13px;line-height:1.6;">
+        🍽️<br>Elegí una receta desde Inicio<br>para abrir el modo cocina guiado.
+      </div>
+      <div id="receta-body"></div>
+    </div>
+
+    <!-- CHEFS -->
+    <div class="screen" id="s-chefs">
+      <div class="h-row"><h2>Chefs</h2></div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px;">Cada chef cocina a su manera. El primer video es gratis — si te gusta su estilo, desbloqueás todo su contenido.</p>
+      <div id="chefs-full"></div>
+    </div>
+
+    <!-- LISTA -->
+    <div class="screen" id="s-lista">
+      <div class="h-row"><h2>Lista de compras</h2></div>
+      <div id="lista-body"></div>
+    </div>
+
+    <!-- MÁS -->
+    <div class="screen" id="s-mas">
+      <div class="h-row"><h2 id="t-mas">Más</h2></div>
+      <div id="mas-home">
+        <div class="more-item" onclick="openSub('season')"><div class="mi-ic">🔔</div><div><div class="mi-t">Sugerencias del día</div><div class="mi-s">Clima y estación</div></div><span class="mi-ch">›</span></div>
+        <div class="more-item" onclick="openSub('region')"><div class="mi-ic">🌐</div><div><div class="mi-t">Idioma y región</div><div class="mi-s">Platos y catálogo local</div></div><span class="mi-ch">›</span></div>
+        <div class="more-item" onclick="openSub('premium')"><div class="mi-ic">⭐</div><div><div class="mi-t">CocinaPro Premium</div><div class="mi-s">Plan y beneficios</div></div><span class="mi-ch">›</span></div>
+        <div class="more-item" onclick="openSub('legal')"><div class="mi-ic">🛡️</div><div><div class="mi-t">Privacidad y datos</div><div class="mi-s">Consentimiento · GAID/IDFA</div></div><span class="mi-ch">›</span></div>
+      </div>
+      <div id="sub-season" style="display:none;">
+        <button class="back-btn" onclick="closeSub()">‹ Volver</button>
+        <div id="season-body"></div>
+      </div>
+      <div id="sub-region" style="display:none;">
+        <button class="back-btn" onclick="closeSub()">‹ Volver</button>
+        <p style="font-size:11px;color:var(--faint);margin-bottom:12px;">Cambia idioma, platos tradicionales y el catálogo local.</p>
+        <div class="info-card" style="padding:6px;" id="region-list"></div>
+      </div>
+      <div id="sub-premium" style="display:none;">
+        <button class="back-btn" onclick="closeSub()">‹ Volver</button>
+        <div class="info-card"><h3>Modelo freemium</h3><p>La app es gratis: recetas, modo guiado, cronómetros, lista de compras y mapa de ingredientes, siempre. Premium desbloquea el contenido de los chefs (sus cursos y técnicas en video) y funciones avanzadas.</p></div>
+        <div class="info-card"><h3>Qué incluye Premium</h3><p>Videos completos de cada chef · recetas exclusivas · modo sin anuncios · listas guardadas. Podés suscribirte a la plataforma o pagar por un chef puntual.</p></div>
+        <button class="sheet-btn" onclick="openPaywall('CocinaPro Premium')">Ver planes</button>
+      </div>
+      <div id="sub-legal" style="display:none;">
+        <button class="back-btn" onclick="closeSub()">‹ Volver</button>
+        <div class="info-card"><h3>Datos y publicidad</h3><p>App gratuita sostenida con publicidad y tratamiento de datos con fines de medición y personalización, con tu consentimiento.</p></div>
+        <div class="info-card"><h3>Identificadores (GAID / IDFA)</h3><p>Puede accederse al identificador publicitario del dispositivo para personalizar avisos y medir campañas. Podés limitarlo desde los ajustes del teléfono.</p></div>
+        <div class="info-card"><h3>Tus derechos</h3><p>Acceso, rectificación y eliminación de datos. Consentimiento vía CMP según la normativa aplicable (Ley 25.326 / RGPD / CCPA).</p></div>
+        <div class="proto-note">Texto de muestra — requiere validación legal antes de publicar.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <button class="on" data-s="inicio" onclick="go('inicio')"><span class="ic">🏠</span><span>Inicio</span></button>
+    <button data-s="receta" onclick="go('receta')"><span class="ic">👨‍🍳</span><span>Cocinar</span></button>
+    <button data-s="chefs" onclick="go('chefs')"><span class="ic">⭐</span><span>Chefs</span></button>
+    <button data-s="lista" onclick="go('lista')"><span class="ic">🛒</span><span>Lista</span></button>
+    <button data-s="mas" onclick="go('mas')"><span class="ic">⋯</span><span>Más</span></button>
+  </div>
+
+  <div class="sheet-bg hidden" id="paywall">
+    <div class="sheet">
+      <div class="sheet-grip"></div>
+      <h3 id="pw-title">Desbloqueá Premium</h3>
+      <p id="pw-sub">Accedé al contenido completo de los chefs: sus técnicas, cursos y recetas exclusivas en video.</p>
+      <div class="plan best"><div><div class="plan-n">Plataforma completa</div><div class="plan-d">Todos los chefs · sin anuncios</div></div><div class="plan-p">$4.999/mes</div></div>
+      <div class="plan"><div><div class="plan-n">Un solo chef</div><div class="plan-d">Pagás solo por quien te gusta</div></div><div class="plan-p">$2.499/mes</div></div>
+      <button class="sheet-btn" onclick="fakeBuy()">Suscribirme</button>
+      <button class="sheet-close" onclick="closePaywall()">Ahora no</button>
+      <div class="proto-note">Prototipo — sin cobro real. Pagos in-app requieren Apple/Google.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- analítica stub (listo para Clarity+GA4) ---------- */
+function track(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}try{if(window.clarity)clarity('event',n);}catch(e){}}
+
+/* ---------- comercios ---------- */
+const SRC={
+ super:{name:'Supermercado',ic:'🛒',dist:'0,6 km',spec:false},
+ verduleria:{name:'Verdulería',ic:'🥬',dist:'0,4 km',spec:false},
+ carniceria:{name:'Carnicería',ic:'🥩',dist:'0,8 km',spec:false},
+ vinoteca:{name:'Vinoteca',ic:'🍷',dist:'1,1 km',spec:false},
+ especializado:{name:'Tienda especializada',ic:'🌏',dist:'3,2 km',spec:true},
+};
+
+/* ---------- chefs ---------- */
+const CHEFS={
+ valentina:{name:'Valentina Rossi',style:'Cocina italiana de la nonna',av:'👩‍🍳',col:'#4B1528'},
+ hiro:{name:'Hiro Tanaka',style:'Japonesa · precisión y umami',av:'👨‍🍳',col:'#26215C'},
+ lucia:{name:'Lucía Fernández',style:'Saludable y plant-based',av:'👩‍🍳',col:'#11302A'},
+ marco:{name:'Marco Bianchi',style:'Parrilla y carnes',av:'👨‍🍳',col:'#4A1B0C'},
+ ana:{name:'Ana Paula Souza',style:'Cocina brasileña',av:'👩‍🍳',col:'#633806'},
+ diego:{name:'Diego Morales',style:'Mexicana de la calle',av:'👨‍🍳',col:'#712B13'},
+};
+
+/* ---------- cocinas ---------- */
+const CUISINES=[
+ {id:'parrilla',name:'Parrilla',emoji:'🔥',col:'#4A1B0C'},
+ {id:'italiana',name:'Italiana',emoji:'🍝',col:'#4B1528'},
+ {id:'mexicana',name:'Mexicana',emoji:'🌮',col:'#712B13'},
+ {id:'japonesa',name:'Japonesa',emoji:'🍜',col:'#26215C'},
+ {id:'sudamericana',name:'Sudamérica',emoji:'🥘',col:'#633806'},
+ {id:'brasil',name:'Brasil',emoji:'🇧🇷',col:'#173404'},
+ {id:'francesa',name:'Francesa',emoji:'🥐',col:'#854F0B'},
+ {id:'india',name:'India',emoji:'🍛',col:'#993C1D'},
+ {id:'asiatica',name:'Asiática',emoji:'🥡',col:'#0F6E56'},
+ {id:'hamburguesas',name:'Burgers',emoji:'🍔',col:'#5F5E5A'},
+ {id:'mediterranea',name:'Mediterr.',emoji:'🥘',col:'#185FA5'},
+ {id:'veggie',name:'Veggie',emoji:'🥗',col:'#3B6D11'},
+];
+
+/* ingrediente: [nombre, cantPorPorcion, unidad, comercio, sustituto?] */
+const RECIPES={
+ risotto:{cuisine:'italiana',name:'Risotto de hongos de pino',emoji:'🍚',col:'#4B1528',time:'35 min',diff:'Media',chef:'valentina',
+  alt:['lucia'],
+  equip:{item:'Sartén de hierro fundido',brand:'Ferro',ic:'🍳',note:'Distribuye el calor parejo para un risotto cremoso.'},
+  maridaje:'Chardonnay con crianza o un Pinot Noir liviano.',
+  ing:[['Arroz carnaroli',80,'g','super','arroz arborio o, en su defecto, doble carolina'],
+       ['Hongos de pino secos',15,'g','especializado','portobello fresco u hongos secos comunes'],
+       ['Caldo de verdura',250,'ml','super',null],
+       ['Vino blanco seco',30,'ml','vinoteca','un chorrito de jugo de limón + agua'],
+       ['Cebolla',0.3,'u','verduleria',null],
+       ['Manteca',15,'g','super',null],
+       ['Queso parmesano',20,'g','super','sardo o reggianito']],
+  steps:[['Rehidratá los hongos','Remojá los hongos de pino en agua caliente hasta que estén tiernos.',600],
+       ['Rehogá la cebolla','Derretí la manteca y cociná la cebolla picada hasta transparente.',300],
+       ['Tostá el arroz','Sumá el arroz y tostalo 2 minutos revolviendo.',120],
+       ['Desglasá con vino','Agregá el vino y dejá evaporar el alcohol.',180],
+       ['Caldo de a poco','Incorporá el caldo cucharón a cucharón, revolviendo, hasta que el arroz esté al dente.',1080],
+       ['Mantecá','Fuera del fuego, sumá manteca y queso. Revolvé enérgico y serví.',120]]},
+
+ pesto:{cuisine:'italiana',name:'Pasta al pesto',emoji:'🌿',col:'#3B6D11',time:'20 min',diff:'Fácil',chef:'valentina',alt:[],
+  equip:{item:'Mortero',brand:'Ferro',ic:'🧉',note:'El pesto a mortero conserva mejor el aroma de la albahaca.'},
+  maridaje:'Sauvignon Blanc o un blanco fresco.',
+  ing:[['Fideos',100,'g','super',null],['Albahaca fresca',20,'g','verduleria','rúcula (sabor más intenso)'],['Piñones',10,'g','especializado','nueces o almendras'],['Queso parmesano',20,'g','super','sardo'],['Ajo',0.3,'u','verduleria',null],['Aceite de oliva',20,'ml','super',null]],
+  steps:[['Herví los fideos','Cociná la pasta en agua con sal hasta al dente.',540],['Hacé el pesto','Procesá albahaca, piñones, ajo, queso y aceite.',120],['Mezclá','Integrá el pesto con la pasta y un poco de agua de cocción.',60]]},
+
+ tacos:{cuisine:'mexicana',name:'Tacos al pastor',emoji:'🌮',col:'#712B13',time:'45 min',diff:'Media',chef:'diego',alt:[],
+  equip:{item:'Plancha / comal',brand:'Ferro',ic:'🍳',note:'Una buena plancha de hierro sella la carne sin resecarla.'},
+  maridaje:'Cerveza lager o michelada; vino: Torrontés.',
+  ing:[['Bondiola de cerdo',150,'g','carniceria',null],['Pasta de achiote',10,'g','especializado','pimentón ahumado + un toque de vinagre'],['Chiles guajillo',2,'u','especializado','ají molido picante + pimentón dulce'],['Tortillas de maíz',3,'u','especializado','tortillas de trigo chicas'],['Ananá',40,'g','verduleria',null],['Cebolla',0.25,'u','verduleria',null],['Cilantro',5,'g','verduleria','perejil (cambia el perfil)']],
+  steps:[['Marinado','Licuá achiote y chiles, marina la carne.',1800],['Cociná la carne','A fuego fuerte hasta dorar y que quede jugosa.',600],['Calentá tortillas','Pasá las tortillas por la plancha.',120],['Armá','Carne, ananá, cebolla y cilantro. A comer.',0]]},
+
+ guaca:{cuisine:'mexicana',name:'Guacamole',emoji:'🥑',col:'#3B6D11',time:'10 min',diff:'Fácil',chef:'diego',alt:[],
+  maridaje:'Cerveza o limonada.',
+  ing:[['Palta',1,'u','verduleria',null],['Tomate',0.5,'u','verduleria',null],['Cebolla',0.2,'u','verduleria',null],['Lima',0.5,'u','verduleria','limón'],['Cilantro',4,'g','verduleria','perejil']],
+  steps:[['Pisá la palta','Hacelo con tenedor, dejala con textura.',60],['Mezclá','Sumá tomate, cebolla, lima y cilantro. Salá.',120]]},
+
+ ramen:{cuisine:'japonesa',name:'Ramen casero',emoji:'🍜',col:'#26215C',time:'40 min',diff:'Media',chef:'hiro',alt:[],
+  equip:{item:'Olla alta / wok',brand:'Ferro',ic:'🥘',note:'Ideal para levantar el caldo y mantener la temperatura.'},
+  maridaje:'Cerveza japonesa o sake; sin alcohol: té verde frío.',
+  ing:[['Fideos ramen',100,'g','especializado','fideos finos al huevo tipo tallarín'],['Pasta de miso',20,'g','especializado','1 cda de pasta de soja o soja concentrada'],['Alga nori',1,'u','especializado','omitir (opcional)'],['Huevo',1,'u','super',null],['Panceta',60,'g','carniceria','bondiola fina'],['Caldo de pollo',400,'ml','super',null],['Cebolla de verdeo',0.5,'u','verduleria',null],['Salsa de soja',15,'ml','super',null]],
+  steps:[['Armá el caldo','Calentá el caldo con miso y soja, sin que hierva fuerte.',900],['Huevo mollet','Herví el huevo 6:30 y pasalo por agua fría.',390],['Fideos','Cociná los fideos según el paquete.',180],['Montá el bowl','Caldo, fideos, panceta, huevo, verdeo y nori.',0]]},
+
+ gyoza:{cuisine:'japonesa',name:'Gyozas',emoji:'🥟',col:'#26215C',time:'35 min',diff:'Media',chef:'hiro',alt:[],
+  maridaje:'Cerveza o té.',
+  ing:[['Tapas para gyoza',8,'u','especializado','tapas de empanada chicas'],['Carne picada',80,'g','carniceria',null],['Repollo',40,'g','verduleria',null],['Jengibre',3,'g','especializado','jengibre en polvo'],['Salsa de soja',10,'ml','super',null]],
+  steps:[['Relleno','Mezclá carne, repollo, jengibre y soja.',180],['Armá','Rellená y cerrá las tapas con pliegues.',300],['Cociná','Dorá la base y terminá al vapor con un poco de agua tapado.',360]]},
+
+ lentejas:{cuisine:'veggie',name:'Guiso de lentejas',emoji:'🥘',col:'#633806',time:'50 min',diff:'Fácil',chef:'lucia',alt:['marco'],
+  maridaje:'Malbec joven o Bonarda.',
+  ing:[['Lentejas',80,'g','super',null],['Zanahoria',0.5,'u','verduleria',null],['Cebolla',0.3,'u','verduleria',null],['Morrón',0.25,'u','verduleria',null],['Papa',0.5,'u','verduleria',null],['Chorizo colorado',30,'g','carniceria','versión veggie: omitir y sumar pimentón ahumado'],['Caldo',400,'ml','super',null]],
+  steps:[['Rehogá','Cociná cebolla, zanahoria y morrón.',420],['Sumá lentejas','Agregá lentejas, papa y caldo.',1800],['Terminá','Ajustá sal y espesor a gusto.',300]]},
+
+ buddha:{cuisine:'veggie',name:'Buddha bowl',emoji:'🥗',col:'#3B6D11',time:'25 min',diff:'Fácil',chef:'lucia',alt:[],
+  maridaje:'Agua saborizada o un blanco liviano.',
+  ing:[['Quinoa',60,'g','especializado','arroz integral o cuscús'],['Garbanzos',60,'g','super',null],['Palta',0.5,'u','verduleria',null],['Hojas verdes',40,'g','verduleria',null],['Zanahoria',0.5,'u','verduleria',null]],
+  steps:[['Cociná la quinoa','Hervila 15 min y escurrí.',900],['Dorá garbanzos','Saltealos con especias.',420],['Armá el bowl','Base de hojas, quinoa, garbanzos, palta y zanahoria.',0]]},
+
+ feijoada:{cuisine:'brasil',name:'Feijoada',emoji:'🍲',col:'#173404',time:'90 min',diff:'Alta',chef:'ana',alt:[],
+  equip:{item:'Olla de hierro',brand:'Ferro',ic:'🥘',note:'La cocción lenta en hierro potencia el sabor.'},
+  maridaje:'Caipirinha o cerveza; vino: tinto frutado.',
+  ing:[['Porotos negros',80,'g','super',null],['Carne de cerdo surtida',120,'g','carniceria',null],['Linguiça',40,'g','carniceria','chorizo criollo'],['Panceta',30,'g','carniceria',null],['Cebolla',0.3,'u','verduleria',null],['Naranja (para servir)',0.25,'u','verduleria',null]],
+  steps:[['Remojá los porotos','Dejalos en agua para ablandar.',1800],['Cociná las carnes','Dorá cerdo, linguiça y panceta.',1200],['Cocción lenta','Sumá porotos y cociná a fuego bajo.',2400]]},
+
+ coxinha:{cuisine:'brasil',name:'Coxinhas',emoji:'🍗',col:'#633806',time:'60 min',diff:'Alta',chef:'ana',alt:[],
+  maridaje:'Guaraná o cerveza.',
+  ing:[['Pollo',100,'g','carniceria',null],['Harina',70,'g','super',null],['Caldo de pollo',200,'ml','super',null],['Queso crema',30,'g','super',null],['Pan rallado',40,'g','super',null]],
+  steps:[['Masa','Cociná la harina con el caldo hasta formar masa.',480],['Rellená','Forma las coxinhas con pollo y queso.',600],['Freí','Pasá por pan rallado y freí hasta dorar.',480]]},
+
+ asadotira:{cuisine:'parrilla',name:'Asado de tira',emoji:'🔥',col:'#4A1B0C',time:'75 min',diff:'Media',chef:'marco',alt:[],
+  equip:{item:'Parrilla + cuchillo',brand:'Ferro',ic:'🔪',note:'Un buen cuchillo hace la diferencia al servir.'},
+  maridaje:'Malbec de Mendoza.',
+  ing:[['Asado de tira',350,'g','carniceria',null],['Sal gruesa',5,'g','super',null],['Chimichurri',20,'g','verduleria','provenzal o solo sal']],
+  steps:[['Prepará el fuego','Encendé y esperá las brasas.',1200],['Lado hueso','Cociná del lado del hueso, paciencia.',1800],['Dale vuelta','Terminá del lado de la carne.',900]]},
+
+ provoleta:{cuisine:'parrilla',name:'Provoleta',emoji:'🧀',col:'#854F0B',time:'15 min',diff:'Fácil',chef:'marco',alt:[],
+  maridaje:'Malbec o un tinto joven.',
+  ing:[['Provolone',80,'g','super',null],['Orégano',2,'g','super',null],['Aceite de oliva',5,'ml','super',null]],
+  steps:[['Calentá','Poné la provoleta en la provoletera o sartén.',240],['Dorá','Dejá que forme costra y se derrita adentro.',300]]},
+
+ ceviche:{cuisine:'sudamericana',name:'Ceviche',emoji:'🐟',col:'#185FA5',time:'25 min',diff:'Media',chef:'lucia',alt:[],
+  maridaje:'Sauvignon Blanc o cerveza.',
+  ing:[['Pescado blanco',120,'g','especializado','merluza bien fresca'],['Lima',1,'u','verduleria','limón'],['Cebolla morada',0.3,'u','verduleria',null],['Cilantro',4,'g','verduleria','perejil'],['Ají',0.2,'u','verduleria',null]],
+  steps:[['Cortá el pescado','En cubos parejos.',180],['Curá en lima','Dejá que el jugo "cocine" el pescado.',600],['Terminá','Sumá cebolla, cilantro y ají.',120]]},
+
+ locro:{cuisine:'sudamericana',name:'Locro',emoji:'🥘',col:'#633806',time:'120 min',diff:'Alta',chef:'marco',alt:[],
+  maridaje:'Torrontés o tinto joven.',
+  ing:[['Maíz blanco',70,'g','especializado','maíz pisado común'],['Zapallo',100,'g','verduleria',null],['Porotos',40,'g','super',null],['Panceta',40,'g','carniceria',null],['Chorizo',40,'g','carniceria',null]],
+  steps:[['Remojá','Maíz y porotos en remojo.',1800],['Cocción lenta','Todo junto a fuego bajo, revolviendo.',3600]]},
+
+ ratatouille:{cuisine:'francesa',name:'Ratatouille',emoji:'🍆',col:'#4B1528',time:'50 min',diff:'Media',chef:'valentina',alt:['lucia'],
+  maridaje:'Rosado seco o un tinto liviano.',
+  ing:[['Berenjena',0.5,'u','verduleria',null],['Zucchini',0.5,'u','verduleria',null],['Morrón',0.5,'u','verduleria',null],['Tomate',1,'u','verduleria',null],['Cebolla',0.3,'u','verduleria',null]],
+  steps:[['Cortá en rodajas','Finas y parejas.',300],['Armá','Disponé en espiral en la fuente.',240],['Horneá','A fuego medio hasta tiernas.',1800]]},
+
+ quiche:{cuisine:'francesa',name:'Quiche lorraine',emoji:'🥧',col:'#854F0B',time:'55 min',diff:'Media',chef:'valentina',alt:[],
+  maridaje:'Chardonnay o espumante.',
+  ing:[['Masa de tarta',1,'u','super',null],['Panceta',60,'g','carniceria',null],['Huevo',2,'u','super',null],['Crema',100,'ml','super','leche + un poco de manteca'],['Queso',40,'g','super',null]],
+  steps:[['Base','Forrá el molde con la masa.',180],['Relleno','Batí huevos con crema y queso, sumá panceta.',240],['Horneá','Hasta que cuaje y dore.',2100]]},
+
+ tikka:{cuisine:'india',name:'Pollo tikka masala',emoji:'🍛',col:'#993C1D',time:'45 min',diff:'Media',chef:'hiro',alt:['lucia'],
+  equip:{item:'Sartén honda',brand:'Ferro',ic:'🍳',note:'Para una salsa que reduzca pareja.'},
+  maridaje:'Lassi, cerveza o un blanco off-dry.',
+  ing:[['Pollo',150,'g','carniceria',null],['Garam masala',6,'g','especializado','curry en polvo + canela y comino'],['Yogur natural',60,'g','super',null],['Tomate triturado',150,'g','super',null],['Jengibre',4,'g','especializado','jengibre en polvo'],['Crema',40,'ml','super','leche de coco']],
+  steps:[['Marina el pollo','Con yogur y garam masala.',1800],['Sellá','Dorá el pollo en la sartén.',360],['Salsa','Sumá tomate, jengibre y crema; reducí.',900]]},
+
+ wok:{cuisine:'asiatica',name:'Wok de pollo y verduras',emoji:'🥡',col:'#0F6E56',time:'25 min',diff:'Fácil',chef:'hiro',alt:[],
+  equip:{item:'Wok de hierro',brand:'Ferro',ic:'🥘',note:'El hierro aguanta el fuego fuerte del salteado.'},
+  maridaje:'Cerveza o té frío.',
+  ing:[['Pollo',140,'g','carniceria',null],['Brócoli',80,'g','verduleria',null],['Morrón',0.5,'u','verduleria',null],['Salsa de soja',20,'ml','super',null],['Jengibre',4,'g','especializado','jengibre en polvo'],['Fideos de arroz',80,'g','especializado','fideos comunes']],
+  steps:[['Fuego fuerte','Calentá bien el wok.',120],['Salteá el pollo','Dorá rápido, reservá.',300],['Verduras y salsa','Saltéalas, reincorporá el pollo y la soja.',360]]},
+
+ smash:{cuisine:'hamburguesas',name:'Smash burger',emoji:'🍔',col:'#5F5E5A',time:'20 min',diff:'Fácil',chef:'marco',alt:[],
+  equip:{item:'Plancha de hierro',brand:'Ferro',ic:'🍳',note:'La costra de la smash se logra con hierro bien caliente.'},
+  maridaje:'Cerveza IPA o gaseosa.',
+  ing:[['Carne picada',150,'g','carniceria',null],['Pan de papa',1,'u','super',null],['Queso cheddar',1,'u','super',null],['Cebolla',0.3,'u','verduleria',null]],
+  steps:[['Bollos de carne','Hacé bollos sin compactar.',120],['Aplastá en la plancha','Smash fuerte, costra dorada.',180],['Armá','Queso, cebolla y pan. Listo.',60]]},
+
+ paella:{cuisine:'mediterranea',name:'Paella',emoji:'🥘',col:'#185FA5',time:'60 min',diff:'Alta',chef:'valentina',alt:[],
+  equip:{item:'Paellera',brand:'Ferro',ic:'🥘',note:'La base ancha hace el socarrat característico.'},
+  maridaje:'Albariño o rosado.',
+  ing:[['Arroz',90,'g','super','arroz bomba si conseguís'],['Mariscos surtidos',120,'g','especializado','pollo + chorizo (versión mixta)'],['Azafrán',0.2,'g','especializado','cúrcuma + pimentón'],['Morrón',0.5,'u','verduleria',null],['Caldo',300,'ml','super',null]],
+  steps:[['Sofrito','Cociná verduras y proteínas.',600],['Arroz y caldo','Sumá arroz, azafrán y caldo caliente.',240],['Cocción','Sin revolver, hasta formar el socarrat.',1080]]},
+};
+
+/* ---------- state ---------- */
+let guests={h:2,m:2,n:1};
+let cuisineOpen=null;
+let currentRecipe='risotto';
+const timers={};
+
+function factor(){const f=guests.h*1+guests.m*0.85+guests.n*0.6;return Math.max(1,f);}
+function totalPp(){return guests.h+guests.m+guests.n;}
+
+/* ---------- comensales ---------- */
+function adj(t,d){guests[t]=Math.max(0,guests[t]+d);document.getElementById('c-'+t).textContent=guests[t];renderPorc();if(currentRecipe)renderReceta();renderLista();}
+function renderPorc(){
+ document.getElementById('porc-brk').textContent=guests.h+'H · '+guests.m+'M · '+guests.n+'N';
+ document.getElementById('porc-v').textContent=totalPp()+' porciones';
+}
+function fmtQty(base,unit){
+ let q=base*factor();
+ if(unit==='g'||unit==='ml'){q=q>=100?Math.round(q/10)*10:Math.round(q/5)*5;return q+' '+unit;}
+ q=Math.round(q*2)/2;
+ const s=(q%1===0)?String(q):String(q);
+ return s+(unit==='u'?'':' '+unit);
+}
+
+/* ---------- cocinas / recetas ---------- */
+function renderCuisines(){
+ document.getElementById('cuisine-grid').innerHTML=CUISINES.map(c=>
+  '<div class="cuisine" onclick="openCuisine(\''+c.id+'\')"><div class="cuisine-top" style="background:'+c.col+'">'+c.emoji+'</div><div class="cuisine-name">'+c.name+'</div></div>'
+ ).join('');
+}
+function renderChefRail(){
+ document.getElementById('chef-rail').innerHTML=Object.keys(CHEFS).map(k=>{const c=CHEFS[k];
+  return '<div class="chef-card" onclick="go(\'chefs\')"><div class="chef-ph" style="background:'+c.col+'"><span class="pht">foto real</span><div class="chef-av">'+c.av+'</div></div><div class="chef-body"><div class="chef-name">'+c.name+'</div><div class="chef-style">'+c.style+'</div><span class="chef-tag">1 video gratis</span></div></div>';
+ }).join('');
+}
+function recipesOf(cid){return Object.keys(RECIPES).filter(k=>RECIPES[k].cuisine===cid);}
+function openCuisine(cid){
+ cuisineOpen=cid;track('cocina_vista',{cocina:cid});
+ const c=CUISINES.find(x=>x.id===cid);
+ document.getElementById('cuisine-view').style.display='none';
+ document.getElementById('recipe-list-view').style.display='block';
+ document.getElementById('cuisine-title').textContent=c.emoji+' '+c.name;
+ const keys=recipesOf(cid);
+ document.getElementById('recipe-list').innerHTML=keys.map(k=>{const r=RECIPES[k];const ch=CHEFS[r.chef];
+  return '<div class="rlist-item" onclick="openRecipe(\''+k+'\')"><div class="rlist-ph" style="background:'+r.col+'">'+r.emoji+'<span class="pht">foto real</span></div>'
+   +'<div class="rlist-body"><div class="rlist-name">'+r.name+'</div><div class="rlist-meta">'+r.time+' · '+r.diff+'</div>'
+   +'<div class="rlist-chef">👨‍🍳 '+ch.name+'</div></div>'
+   +'<span class="badge-free">GRATIS</span></div>';
+ }).join('');
+ document.getElementById('scroll').scrollTop=0;
+}
+function closeCuisine(){document.getElementById('recipe-list-view').style.display='none';document.getElementById('cuisine-view').style.display='block';}
+
+function openRecipe(k){currentRecipe=k;track('receta_vista',{receta:k});go('receta');}
+
+function renderReceta(){
+ if(!currentRecipe){document.getElementById('receta-empty').style.display='block';document.getElementById('receta-body').innerHTML='';return;}
+ document.getElementById('receta-empty').style.display='none';
+ const r=RECIPES[currentRecipe];const ch=CHEFS[r.chef];
+ let h='';
+ h+='<div class="rec-hero" style="background:'+r.col+'"><span class="pht">foto real</span><div class="rec-hero-txt"><h2>'+r.name+'</h2><div class="m">'+r.time+' · '+r.diff+' · por '+ch.name+'</div></div></div>';
+ h+='<div class="porc-chip">👥 Ajustado a '+totalPp()+' porciones ('+guests.h+'H·'+guests.m+'M·'+guests.n+'N)</div>';
+
+ /* ingredientes */
+ h+='<div class="block"><div class="block-h">🧾 Ingredientes</div>';
+ r.ing.forEach(i=>{h+='<div class="ing"><span class="ing-n">'+i[0]+'</span><span class="ing-q">'+fmtQty(i[1],i[2])+'</span></div>';});
+ h+='</div>';
+
+ /* dónde conseguirlos */
+ h+='<div class="block"><div class="block-h">📍 Dónde conseguir los ingredientes</div>';
+ const byStore={};
+ r.ing.forEach(i=>{(byStore[i[3]]=byStore[i[3]]||[]).push(i);});
+ Object.keys(SRC).forEach(sk=>{ if(!byStore[sk])return; const s=SRC[sk];
+  h+='<div class="store"><div class="store-h"><div class="store-ic">'+s.ic+'</div><div><div class="store-name">'+s.name+'</div><div class="store-dist">a '+s.dist+'</div></div>'+(s.spec?'<span class="store-spec">especializada</span>':'')+'</div><div class="store-items">';
+  byStore[sk].forEach(i=>{h+='<div class="si">• '+i[0]+(i[4]?'<span class="sub">Plan B si no conseguís cerca: <b>'+i[4]+'</b></span>':'')+'</div>';});
+  h+='</div><button class="store-geo" onclick="geo(\''+s.name+'\')">Ver locales a 5 km</button></div>';
+ });
+ h+='<div class="proto-note" style="text-align:left;margin-top:4px;">Si un ingrediente no está en los 5 km, te mostramos el reemplazo que sí conseguís.</div></div>';
+
+ /* pasos con cronómetro */
+ h+='<div class="block"><div class="block-h">⏱️ Paso a paso (con cronómetros)</div>';
+ r.steps.forEach((st,idx)=>{
+  h+='<div class="step"><div class="step-num">'+(idx+1)+'</div><div class="step-body"><div class="step-tx"><b>'+st[0]+'.</b> '+st[1]+'</div>';
+  if(st[2]>0){const mm=String(Math.floor(st[2]/60)).padStart(2,'0'),ss=String(st[2]%60).padStart(2,'0');
+   h+='<div class="step-timer" id="tmr-'+idx+'" onclick="toggleTimer('+idx+','+st[2]+')"><div class="st-play" id="tpl-'+idx+'">▶</div><span class="st-time" id="tt-'+idx+'">'+mm+':'+ss+'</span></div>';}
+  h+='</div></div>';
+ });
+ h+='</div>';
+
+ /* chef block */
+ h+='<div class="block"><div class="block-h">👨‍🍳 Cómo lo cocinan los chefs</div>';
+ h+='<div class="chefver"><div class="cv-av" style="background:'+ch.col+'">'+ch.av+'</div><div class="cv-body"><div class="cv-name">'+ch.name+'</div><div class="cv-desc">Video de muestra · gratis</div></div><button class="cv-btn free" onclick="track(\'chef_video_free\',{chef:\''+r.chef+'\'});alert(\'▶ Reproduciendo el video gratuito de '+ch.name+' (prototipo)\')">▶ Ver gratis</button></div>';
+ (r.alt||[]).forEach(ak=>{const ac=CHEFS[ak];
+  h+='<div class="chefver"><div class="cv-av" style="background:'+ac.col+'">'+ac.av+'</div><div class="cv-body"><div class="cv-name">'+ac.name+'</div><div class="cv-desc">Su versión completa · Premium</div></div><button class="cv-btn lock" onclick="openPaywall(\''+ac.name+'\')">🔒 Desbloquear</button></div>';
+ });
+ h+='</div>';
+
+ /* brand slot */
+ if(r.equip){h+='<div class="brand"><div class="brand-ic">'+r.equip.ic+'</div><div class="brand-body"><div class="brand-k">El chef usa · patrocinado</div><div class="brand-t">'+r.equip.item+' — '+r.equip.brand+'</div><div class="brand-s">'+r.equip.note+'</div><button class="brand-cta" onclick="geo(\''+r.equip.item+'\')">Ver dónde comprarlo ›</button></div></div>';}
+
+ /* maridaje */
+ h+='<div class="block"><div class="block-h">🍷 Maridaje sugerido</div><div class="mar"><div class="mar-ic">🍷</div><div><div class="mar-t">Para este plato</div><div class="mar-s">'+r.maridaje+'</div></div></div></div>';
+
+ document.getElementById('receta-body').innerHTML=h;
+}
+
+/* ---------- timers por paso ---------- */
+function toggleTimer(idx,total){
+ const t=timers[idx]=timers[idx]||{el:0,run:false,iv:null,total:total};
+ if(t.run){clearInterval(t.iv);t.run=false;updTimer(idx);}
+ else{t.run=true;track('cronometro_iniciado',{receta:currentRecipe,paso:idx});t.iv=setInterval(()=>{t.el++;updTimer(idx);if(t.el>=t.total){clearInterval(t.iv);t.run=false;updTimer(idx);}},1000);updTimer(idx);}
+}
+function updTimer(idx){
+ const t=timers[idx];const rem=t.total-t.el;const done=t.el>=t.total;
+ const mm=String(Math.floor(Math.max(0,rem)/60)).padStart(2,'0'),ss=String(Math.max(0,rem)%60).padStart(2,'0');
+ const tt=document.getElementById('tt-'+idx),tmr=document.getElementById('tmr-'+idx),pl=document.getElementById('tpl-'+idx);
+ if(!tt)return;
+ tt.textContent=done?'¡Listo!':mm+':'+ss;
+ tt.className='st-time '+(done?'done':t.run?'run':'');
+ tmr.className='step-timer '+(done?'done':t.run?'run':'');
+ pl.textContent=done?'✓':t.run?'❚❚':'▶';
+}
+
+/* ---------- chefs screen ---------- */
+function renderChefs(){
+ document.getElementById('chefs-full').innerHTML=Object.keys(CHEFS).map(k=>{const c=CHEFS[k];
+  return '<div class="chef-full"><div class="chef-full-top" style="background:'+c.col+'"><span class="pht">foto real</span><div class="cf-av">'+c.av+'</div></div><div class="chef-full-body"><div class="cf-name">'+c.name+'</div><div class="cf-style">'+c.style+'</div><div class="cf-row"><button class="cf-free" onclick="track(\'chef_video_free\',{chef:\''+k+'\'});alert(\'▶ Video gratuito de '+c.name+' (prototipo)\')">▶ Video gratis</button><button class="cf-unlock" onclick="openPaywall(\''+c.name+'\')">🔒 Desbloquear</button></div></div></div>';
+ }).join('');
+}
+
+/* ---------- lista de compras (agrupada por comercio) ---------- */
+function renderLista(){
+ if(!currentRecipe){document.getElementById('lista-body').innerHTML='<div class="proto-note" style="text-align:left">Elegí una receta para armar la lista.</div>';return;}
+ const r=RECIPES[currentRecipe];
+ const byStore={};
+ r.ing.forEach(i=>{(byStore[i[3]]=byStore[i[3]]||[]).push(i);});
+ let h='<div class="porc-chip">🧾 '+r.name+' · '+totalPp()+' porciones</div>';
+ Object.keys(SRC).forEach(sk=>{if(!byStore[sk])return;const s=SRC[sk];
+  h+='<div class="block"><div class="store-h" style="margin-bottom:9px"><div class="store-ic">'+s.ic+'</div><div><div class="store-name">'+s.name+'</div><div class="store-dist">a '+s.dist+'</div></div>'+(s.spec?'<span class="store-spec">especializada</span>':'')+'</div>';
+  byStore[sk].forEach(i=>{h+='<div class="ing"><span class="ing-n">'+i[0]+(i[4]?'<span class="sub" style="display:block;font-size:11px;color:var(--muted);margin-top:2px">Plan B: <b style="color:var(--green)">'+i[4]+'</b></span>':'')+'</span><span class="ing-q">'+fmtQty(i[1],i[2])+'</span></div>';});
+  h+='<button class="store-geo" style="margin-left:0;margin-top:10px" onclick="geo(\''+s.name+'\')">Ver locales a 5 km</button></div>';
+ });
+ document.getElementById('lista-body').innerHTML=h;
+}
+
+/* ---------- estacional ---------- */
+function renderSeason(){
+ const m=new Date().getMonth()+1;let season,emoji,tip,recs;
+ if([12,1,2].includes(m)){season='Verano';emoji='☀️';tip='Hace calor: platos frescos y livianos.';recs='Ceviche, Buddha bowl, ensaladas con vinagretas.';}
+ else if([3,4,5].includes(m)){season='Otoño';emoji='🍂';tip='Media estación: cocina reconfortante pero no pesada.';recs='Risotto, wok de verduras, tartas.';}
+ else if([6,7,8].includes(m)){season='Invierno';emoji='❄️';tip='Frío: guisos y platos calientes.';recs='Guiso de lentejas, locro, ramen, feijoada.';}
+ else{season='Primavera';emoji='🌸';tip='Días lindos: ideal parrilla y platos coloridos.';recs='Asado, paella, ensaladas tibias.';}
+ document.getElementById('season-body').innerHTML=
+  '<div class="notif season"><div class="nic" style="background:var(--gold-soft)">'+emoji+'</div><div><div class="ntitle">'+emoji+' '+season+' en tu zona<span class="ntime">hoy</span></div><div class="ntxt">'+tip+' Sugerencias: '+recs+'</div><button class="ncta" onclick="go(\'inicio\')">Ver cocinas ›</button></div></div>'
+  +'<div class="notif weather"><div class="nic" style="background:#1B3148">🌡️</div><div><div class="ntitle">Pronóstico de la semana<span class="ntime">hoy</span></div><div class="ntxt">Según el clima de los próximos días te vamos a sugerir qué cocinar. Hoy, buen día para '+recs.split(',')[0].toLowerCase()+'.</div></div></div>';
+}
+
+/* ---------- región ---------- */
+const REGIONS={ar:{flag:'🇦🇷',name:'Argentina',loc:'Olivos, BA'},br:{flag:'🇧🇷',name:'Brasil',loc:'São Paulo'},mx:{flag:'🇲🇽',name:'México',loc:'CDMX'},us:{flag:'🇺🇸',name:'EE.UU.',loc:'Austin, TX'},es:{flag:'🇪🇸',name:'España',loc:'Madrid'},it:{flag:'🇮🇹',name:'Italia',loc:'Roma'},jp:{flag:'🇯🇵',name:'Japón',loc:'Tokio'}};
+let region='ar';
+function renderRegions(){
+ document.getElementById('region-list').innerHTML=Object.keys(REGIONS).map(k=>{const R=REGIONS[k];
+  return '<div class="region-opt'+(k===region?' on':'')+'" onclick="setRegion(\''+k+'\')"><span class="region-flag">'+R.flag+'</span><div><div class="region-name">'+R.name+'</div></div><span class="region-check">✓</span></div>';
+ }).join('');
+}
+function setRegion(k){region=k;track('region_cambiada',{region:k});document.getElementById('loc-pill').textContent='📍 '+REGIONS[k].loc;renderRegions();}
+
+/* ---------- paywall ---------- */
+function openPaywall(name){document.getElementById('pw-title').textContent='Desbloqueá a '+name;document.getElementById('paywall').classList.remove('hidden');track('premium_unlock_view',{origen:name});}
+function closePaywall(){document.getElementById('paywall').classList.add('hidden');}
+function fakeBuy(){closePaywall();alert('✓ Suscripción simulada (prototipo). En producción, pago vía Apple/Google.');track('premium_checkout_sim');}
+
+/* ---------- nav / sub ---------- */
+function go(s){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
+ document.getElementById('s-'+s).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ document.getElementById('scroll').scrollTop=0;
+ if(s==='receta')renderReceta();
+ if(s==='chefs')renderChefs();
+ if(s==='lista')renderLista();
+ if(s==='mas')closeSub();
+ if(s==='inicio')closeCuisine();
+ track('pantalla',{seccion:s});
+}
+function openSub(x){document.getElementById('mas-home').style.display='none';['season','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display=z===x?'block':'none');if(x==='season')renderSeason();if(x==='region')renderRegions();document.getElementById('t-mas').textContent=x==='season'?'Sugerencias':x==='region'?'Idioma y región':x==='premium'?'Premium':'Privacidad';document.getElementById('scroll').scrollTop=0;}
+function closeSub(){document.getElementById('mas-home').style.display='block';['season','region','premium','legal'].forEach(z=>document.getElementById('sub-'+z).style.display='none');document.getElementById('t-mas').textContent='Más';}
+
+function geo(q){track('ver_locales',{busqueda:q});window.open('https://www.google.com/maps/search/'+encodeURIComponent(q+' cerca de '+REGIONS[region].loc),'_blank');}
+
+/* ---------- init ---------- */
+function init(){renderPorc();renderCuisines();renderChefRail();}
+init();
+</script>
+</body>
+</html>
