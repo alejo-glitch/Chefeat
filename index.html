@@ -221,6 +221,10 @@
   .tip-steps{margin:0;padding-left:22px;}
   .tip-steps li{font-size:14px;color:var(--text);line-height:1.5;margin-bottom:10px;}
   @media(max-width:899px){.tips-grid{grid-template-columns:1fr 1fr;}.tips-wrap{padding:16px 14px 70px;}}
+  /* --- botón de sonido del feed (solo mobile) --- */
+  #soundbtn{display:none;position:fixed;right:14px;bottom:92px;z-index:60;width:46px;height:46px;border:none;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:46px;text-align:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.35);}
+  #soundbtn:active{transform:scale(.92);}
+  @media(max-width:899px){#main.feed-mode #soundbtn{display:block;}}
 </style>
 </head>
 <body>
@@ -244,6 +248,7 @@
     <!-- WATCH -->
     <div id="watch" class="hide"></div>
     <div id="tips" class="hide"></div>
+    <button id="soundbtn" onclick="toggleSound()" aria-label="Activar o silenciar sonido">🔇</button>
   </main>
 </div>
 
@@ -537,8 +542,38 @@ function renderGrid(){
  keys.forEach((k,i)=>{html+=recipeCard(k, isPremium&&i<2);
   if(!isPremium&&(i+1)%AD_EVERY===0&&i<keys.length-1)html+=adCard(adi++);});
  g.innerHTML=html;
+ setupFeedVideo();
 }
 function searchFeed(v){q=(v||'').toLowerCase().trim();renderGrid();}
+
+/* ---------- reproducción tipo reel + sonido ---------- */
+let feedMuted=true, feedIO=null;
+function setupFeedVideo(){
+ if(feedIO){feedIO.disconnect();feedIO=null;}
+ const vids=[].slice.call(document.querySelectorAll('#grid video.tvid'));
+ if(!vids.length)return;
+ feedIO=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){const v=e.target;
+   if(e.isIntersecting && e.intersectionRatio>=0.6){
+    v.dataset.inview='1'; v.muted=feedMuted;
+    const p=v.play(); if(p&&p.catch)p.catch(function(){});
+   } else {
+    v.dataset.inview=''; v.muted=true; v.pause();
+   }});
+ },{threshold:[0,0.6,1]});
+ vids.forEach(function(v){feedIO.observe(v);});
+ const b=document.getElementById('soundbtn'); if(b)b.textContent=feedMuted?'🔇':'🔊';
+}
+function toggleSound(){
+ feedMuted=!feedMuted;
+ const vids=[].slice.call(document.querySelectorAll('#grid video.tvid'));
+ vids.forEach(function(v){
+  v.muted = feedMuted || v.dataset.inview!=='1';
+  if(v.dataset.inview==='1'){const p=v.play(); if(p&&p.catch)p.catch(function(){});}
+ });
+ const b=document.getElementById('soundbtn'); if(b)b.textContent=feedMuted?'🔇':'🔊';
+ track('sound_toggle',{on:!feedMuted});
+}
 
 /* ---------- TIPS DE COCINA ---------- */
 function goTips(){viewMode='tips';tipOpen=null;closeDrawerIf();
